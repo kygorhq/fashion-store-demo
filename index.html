@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VASTRA — Global D2C Fashion &amp; Factory-Direct Retail Storefront | KyGor Demo</title>
+  <meta name="description" content="Production-grade D2C Fashion & Retail Storefront with country-wise localization, Retail vs. Wholesale mode, size charts, verified reviews with photos, coupon discounts, and WhatsApp checkout." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF8F5;
+      color: #18181B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .product-card:hover .product-img {
+      transform: scale(1.04);
+    }
+    .product-img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateX(0);
+    }
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-stone-900 selection:text-stone-50">
+
+  <!-- KyGor Agency Demo Ribbon -->
+  <div class="bg-stone-950 text-stone-200 text-[11px] sm:text-xs py-2 px-4 border-b border-stone-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
+        <span>KYGOR RETAIL DEMO &middot; Built for Clothing Showrooms, Boutiques &amp; Garment Manufacturers</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="openCountryCard()" class="text-stone-300 hover:text-white underline cursor-pointer">
+          Region: <span id="topCountryLabel" class="font-semibold text-amber-300">India (₹)</span>
+        </button>
+        <a href="https://kygor.com/#plans" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300 font-semibold">
+          Get This Type of Website &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation + Prominent RETAILERS vs WHOLESALERS Switcher -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200/90 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      
+      <!-- Brand Wordmark (Updates Dynamically by Country) -->
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <div id="brandInitial" class="h-9 w-9 rounded-xl bg-stone-950 text-stone-50 flex items-center justify-center font-serif font-bold text-lg">
+          V
+        </div>
+        <div>
+          <span id="brandTitle" class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-stone-950 block leading-none">
+            VASTRA
+          </span>
+          <span id="brandSub" class="font-mono text-[9px] uppercase tracking-[0.22em] text-stone-500 block mt-0.5">
+            Atelier &amp; Looms
+          </span>
+        </div>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden lg:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-stone-600">
+        <a href="#catalog" onclick="filterCategory('all')" class="hover:text-stone-950 transition-colors">All Styles</a>
+        <a href="#catalog" onclick="filterCategory('mens')" class="hover:text-stone-950 transition-colors">Menswear</a>
+        <a href="#catalog" onclick="filterCategory('womens')" class="hover:text-stone-950 transition-colors">Womenswear</a>
+        <a href="#catalog" onclick="filterCategory('festive')" class="hover:text-stone-950 transition-colors">Festive &amp; Handloom</a>
+        <a href="#catalog" onclick="filterCategory('streetwear')" class="hover:text-stone-950 transition-colors">Streetwear &amp; Knits</a>
+        <a href="#showroom" class="hover:text-stone-950 transition-colors">Showrooms</a>
+      </nav>
+
+      <!-- Right Actions: Country Pill, Wishlist & Shopping Bag -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onclick="openCountryCard()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-800 hover:border-stone-900 transition-colors cursor-pointer"
+          title="Change Country & Currency"
+        >
+          <span id="navFlag">🇮🇳</span>
+          <span id="navCurrency" class="font-mono">INR ₹</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openCart()"
+          class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-950 text-white text-xs font-semibold hover:bg-stone-800 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span class="hidden sm:inline">Bag</span>
+          <span id="cartCount" class="font-mono bg-amber-400 text-stone-950 px-1.5 py-0.5 rounded-md text-[11px] font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- HUGE DEDICATED BAR SEPARATING RETAILERS & WHOLESALERS -->
+    <div class="bg-stone-100 border-t border-stone-200/90 py-2.5 px-4 sm:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-4 max-w-3xl mx-auto">
+          <button
+            type="button"
+            id="modeRetailBtn"
+            onclick="setPricingMode('retail')"
+            class="py-3 px-4 sm:px-6 rounded-2xl bg-stone-950 text-white shadow-md transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 border-2 border-stone-950"
+          >
+            <span class="text-xs sm:text-sm font-bold tracking-wide uppercase">For Retail Shoppers</span>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-amber-300">1 Pc &middot; D2C Store</span>
+          </button>
+
+          <button
+            type="button"
+            id="modeWholesaleBtn"
+            onclick="setPricingMode('wholesale')"
+            class="py-3 px-4 sm:px-6 rounded-2xl bg-white text-stone-800 hover:border-amber-600 transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 border-2 border-stone-300"
+          >
+            <span class="text-xs sm:text-sm font-bold tracking-wide uppercase">For Wholesalers &amp; Shops</span>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">Factory MOQ Rates</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- Editorial Hero Section -->
+    <section class="relative max-w-7xl mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-12 sm:pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        
+        <!-- Hero Left Copy -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 border border-amber-300/70 text-amber-950 font-mono text-[11px] uppercase tracking-wider">
+            <span id="heroOriginBadge">Loom-to-Wardrobe &middot; Global &amp; Local Dispatch</span>
+          </div>
+
+          <h1 id="heroHeadline" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-stone-950 leading-[1.08]">
+            Woven with Heritage.<br />
+            <span class="italic font-semibold text-stone-600">Tailored for Today.</span>
+          </h1>
+
+          <p id="heroDescription" class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-xl">
+            Small-batch organic linens, pure handloom silks, and structured everyday essentials crafted in our own weaving and stitching units. Shop single pieces online or unlock factory-direct wholesale sets for your clothing store.
+          </p>
+
+          <!-- Wholesale Banner Alert (Shows Dynamically in Wholesale Mode) -->
+          <div id="wholesaleHeroNotice" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex items-start gap-3">
+            <span class="font-mono font-bold px-2 py-0.5 rounded bg-amber-400 text-stone-950 shrink-0">B2B ACTIVE</span>
+            <div>
+              <strong>Factory Wholesale Mode Enabled:</strong> Showing bulk lot pricing (up to 42% off MRP) with MOQ sets, GST/Tax invoicing, and private-label neck tags for retail clothing shops.
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+            <a
+              href="#catalog"
+              class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-stone-950 text-white text-sm font-semibold hover:bg-stone-800 transition-colors shadow-sm"
+            >
+              <span>Explore Full Collection (16 Styles)</span>
+              <span>&rarr;</span>
+            </a>
+            <button
+              type="button"
+              onclick="openWholesaleModal()"
+              class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border border-stone-300 bg-white text-stone-800 text-sm font-semibold hover:border-stone-900 transition-colors cursor-pointer"
+            >
+              <span>Bulk / Custom Requirement</span>
+            </button>
+          </div>
+
+          <!-- Storefront Trust Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-stone-200/90">
+            <div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-stone-950">100%</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">In-House Loom &amp; Stitch</div>
+            </div>
+            <div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-stone-950">4.9 ★</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">4,200+ Verified Buyers</div>
+            </div>
+            <div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-stone-950">COD + Online</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">Express Global Shipping</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Right Editorial Showcase -->
+        <div class="lg:col-span-6">
+          <div class="relative rounded-3xl overflow-hidden bg-stone-200 aspect-[4/4.3] shadow-xl border border-stone-200/80">
+            <img
+              src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85"
+              alt="Editorial Linen & Handloom Apparel Showcase"
+              onerror="this.src='https://placehold.co/900x1000/e7e5e4/292524?text=Atelier+Collection'"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-transparent to-transparent"></div>
+            
+            <!-- Floating Lookbook Quick-Shop Card -->
+            <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 rounded-2xl bg-white/95 backdrop-blur-md p-4 sm:p-5 border border-stone-200/80 shadow-lg flex items-center justify-between gap-4">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-widest text-emerald-700 font-semibold">Signature Best-Seller</span>
+                <h2 class="font-serif text-base sm:text-lg font-bold text-stone-950">Raw Mulberry Silk &amp; Linen Co-ord Set</h2>
+                <p id="heroCardPrice" class="text-xs text-stone-600 mt-0.5">100% Breathable Flax &middot; Ready to Ship</p>
+              </div>
+              <button
+                type="button"
+                onclick="openProductModal(2)"
+                class="shrink-0 px-4 py-2.5 rounded-xl bg-stone-950 text-white text-xs font-semibold hover:bg-stone-800 transition-colors cursor-pointer"
+              >
+                Inspect &amp; Buy
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Category Filter & Expanded Catalog Section -->
+    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 border-t border-stone-200/80">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-stone-500">Complete Seasonal Catalog</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-stone-950 mt-1">Curated Apparel &amp; Factory Lots</h2>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-cat="all" onclick="filterCategory('all')" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-stone-950 text-white cursor-pointer">
+            All (16)
+          </button>
+          <button type="button" data-cat="mens" onclick="filterCategory('mens')" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:border-stone-400 cursor-pointer">
+            Menswear (4)
+          </button>
+          <button type="button" data-cat="womens" onclick="filterCategory('womens')" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:border-stone-400 cursor-pointer">
+            Womenswear (4)
+          </button>
+          <button type="button" data-cat="festive" onclick="filterCategory('festive')" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:border-stone-400 cursor-pointer">
+            Festive &amp; Handloom (4)
+          </button>
+          <button type="button" data-cat="streetwear" onclick="filterCategory('streetwear')" class="cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:border-stone-400 cursor-pointer">
+            Streetwear &amp; Knits (4)
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Sort Controls -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8">
+        <div class="relative flex-1 max-w-md">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderProducts()"
+            placeholder="Search linen shirts, silk sarees, 240 GSM tees, blazers..."
+            class="w-full rounded-xl border border-stone-300 bg-white pl-10 pr-4 py-2.5 text-xs sm:text-sm text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none"
+          />
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="catalogCountLabel" class="font-mono text-xs text-stone-500">Showing 16 styles</span>
+          <select
+            id="sortSelect"
+            onchange="renderProducts()"
+            class="rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs font-medium text-stone-800 focus:border-stone-900 focus:outline-none"
+          >
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Wholesale & Manufacturer Advantage Banner (Visible ONLY in For Wholesalers & Shops Mode) -->
+    <section id="wholesale" class="hidden max-w-7xl mx-auto px-4 sm:px-8 py-10">
+      <div class="rounded-3xl bg-stone-950 text-stone-100 p-8 sm:p-12 lg:p-14 border border-stone-800 shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block font-mono text-xs uppercase tracking-widest text-amber-400">
+              For Clothing Shops, Boutiques &amp; Multi-Brand Retailers
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight">
+              Source Directly From Our Stitching Unit. Zero Middleman Margin.
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-2xl">
+              Whether you run a local garment showroom or a multi-city fashion label, order ready-to-sell catalog sets (MOQ 10 pcs) or launch your own private-label collection with custom woven neck labels, hangtags, and wash-care branding.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+              <div class="p-4 rounded-2xl bg-stone-900 border border-stone-800">
+                <div class="font-mono text-xs text-amber-400 mb-1">01 // LOW MOQ</div>
+                <div class="text-sm font-semibold text-white">10 Pcs Assorted</div>
+                <p class="text-xs text-stone-400 mt-1">Mix S, M, L, XL sizes across trending colors.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-stone-900 border border-stone-800">
+                <div class="font-mono text-xs text-amber-400 mb-1">02 // WHITE-LABEL</div>
+                <div class="text-sm font-semibold text-white">Your Brand Tags</div>
+                <p class="text-xs text-stone-400 mt-1">Custom woven labels &amp; barcode stickers from 50 pcs.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-stone-900 border border-stone-800">
+                <div class="font-mono text-xs text-amber-400 mb-1">03 // TAX &amp; EXPORT</div>
+                <div class="text-sm font-semibold text-white">GST / Commercial Invoice</div>
+                <p class="text-xs text-stone-400 mt-1">Full input tax credit &amp; global air/sea freight.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-stone-900 border border-stone-800 p-6 space-y-4">
+              <h3 class="font-serif text-xl font-bold text-white">Request Wholesale Line-Sheet &amp; Fabric Swatches</h3>
+              <p class="text-xs text-stone-400">Receive our complete wholesale price PDF and dispatch details directly on WhatsApp.</p>
+              
+              <div class="space-y-3">
+                <input
+                  type="text"
+                  id="b2bShopName"
+                  placeholder="Your Shop / Boutique / Company Name *"
+                  class="w-full rounded-xl border border-stone-700 bg-stone-950 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-stone-500 focus:border-amber-400 focus:outline-none"
+                />
+                <input
+                  type="text"
+                  id="b2bCity"
+                  placeholder="City, State & Country *"
+                  class="w-full rounded-xl border border-stone-700 bg-stone-950 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-stone-500 focus:border-amber-400 focus:outline-none"
+                />
+                <select
+                  id="b2bInterest"
+                  class="w-full rounded-xl border border-stone-700 bg-stone-950 px-3.5 py-2.5 text-xs sm:text-sm text-stone-200 focus:border-amber-400 focus:outline-none"
+                >
+                  <option value="Ready Stock Wholesale (10-50 Pcs)">Ready Stock Wholesale (10–50 Pcs)</option>
+                  <option value="Bulk Showroom Order (50-500 Pcs)">Bulk Showroom Order (50–500 Pcs)</option>
+                  <option value="Private Label / Custom Stitching">Private Label / Custom Stitching</option>
+                  <option value="Fabric Swatch Kit Only">Fabric Swatch Kit Only</option>
+                </select>
+                <textarea
+                  id="b2bNotes"
+                  rows="2"
+                  placeholder="Specific requirement (e.g., 240 GSM oversized tees, linen shirts, festive kurtas...)"
+                  class="w-full rounded-xl border border-stone-700 bg-stone-950 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-stone-500 focus:border-amber-400 focus:outline-none resize-none"
+                ></textarea>
+                <button
+                  type="button"
+                  onclick="sendB2BWhatsApp()"
+                  class="w-full py-3.5 rounded-xl bg-amber-400 text-stone-950 text-xs sm:text-sm font-bold hover:bg-amber-300 transition-colors cursor-pointer"
+                >
+                  Send Wholesale Inquiry on WhatsApp &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Country-Adaptive Offline Showroom & Interactive Google Map Bridge -->
+    <section id="showroom" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-20">
+      <div class="rounded-3xl bg-white border border-stone-200/90 p-6 sm:p-12 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <div class="lg:col-span-6 space-y-4">
+          <span class="font-mono text-xs uppercase tracking-widest text-stone-500">Offline + Online Omnichannel</span>
+          <h2 id="showroomHeading" class="font-serif text-3xl sm:text-4xl font-bold text-stone-950">
+            Visit Our Flagship VASTRA Showroom &amp; Studio
+          </h2>
+          <p id="showroomDesc" class="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-2xl">
+            Experience our fabric drape in person, pick up online orders at the store, or schedule a private wholesale catalog walkthrough with our master tailors.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-xs">
+            <div onclick="switchShowroomMap(1)" class="p-4 rounded-xl bg-stone-50 border border-stone-200/80 hover:border-stone-900 transition-colors cursor-pointer">
+              <div id="loc1Title" class="font-bold text-stone-900 mb-1">Flagship Retail Showroom (Kolhapur)</div>
+              <p id="loc1Addr" class="text-stone-600 leading-relaxed">Plot 14, Rajarampuri Main Road, Near Station Road, Kolhapur, Maharashtra 416008</p>
+              <div class="font-mono text-[11px] text-emerald-700 mt-2">Open Daily: 10:30 AM – 9:00 PM</div>
+            </div>
+            <div onclick="switchShowroomMap(2)" class="p-4 rounded-xl bg-stone-50 border border-stone-200/80 hover:border-stone-900 transition-colors cursor-pointer">
+              <div id="loc2Title" class="font-bold text-stone-900 mb-1">Wholesale &amp; Design Studio (Mumbai)</div>
+              <p id="loc2Addr" class="text-stone-600 leading-relaxed">Suite 302, Raghuvanshi Mills Compound, Lower Parel, Mumbai, Maharashtra 400013</p>
+              <div class="font-mono text-[11px] text-stone-500 mt-2">Mon – Sat: 11:00 AM – 7:30 PM</div>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button
+              type="button"
+              onclick="openStoreVisitWhatsApp()"
+              class="w-full sm:w-auto py-3.5 px-6 rounded-xl bg-stone-950 text-white text-xs sm:text-sm font-semibold hover:bg-stone-800 transition-colors cursor-pointer text-center"
+            >
+              Book In-Store Visit / Video Call on WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Hover-Zoom Embedded Google Maps Preview -->
+        <div class="lg:col-span-6">
+          <div class="group relative rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 shadow-sm h-72 sm:h-80 transition-all duration-500 hover:shadow-xl hover:border-stone-900">
+            <iframe
+              id="showroomMapEmbed"
+              title="Showroom Location Map"
+              src="https://maps.google.com/maps?q=Rajarampuri%20Kolhapur&t=&z=14&ie=UTF8&iwloc=&output=embed"
+              class="w-full h-full border-0 transition-transform duration-500 group-hover:scale-[1.03]"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+
+            <!-- Top Map Location Switcher Pill -->
+            <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="inline-flex rounded-xl bg-white/95 backdrop-blur-md p-1 border border-stone-200 shadow-sm pointer-events-auto text-[11px] font-semibold">
+                <button type="button" id="mapPin1Btn" onclick="switchShowroomMap(1)" class="px-2.5 py-1 rounded-lg bg-stone-900 text-white cursor-pointer">
+                  Flagship Store
+                </button>
+                <button type="button" id="mapPin2Btn" onclick="switchShowroomMap(2)" class="px-2.5 py-1 rounded-lg text-stone-700 hover:text-stone-950 cursor-pointer">
+                  Wholesale Studio
+                </button>
+              </div>
+
+              <a
+                id="showroomMapLink"
+                href="https://maps.google.com/?q=Rajarampuri+Kolhapur"
+                target="_blank"
+                rel="noopener"
+                class="pointer-events-auto px-3 py-1.5 rounded-xl bg-stone-950/90 text-white text-[11px] font-semibold hover:bg-stone-900 shadow-sm"
+              >
+                Open Full Map &nearr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- KyGor Pitch Section for Offline Clothing Shop Owners & Manufacturers -->
+    <section id="kygor-pitch" class="max-w-7xl mx-auto px-4 sm:px-8 pb-16">
+      <div class="rounded-3xl bg-gradient-to-br from-stone-900 via-stone-950 to-black text-white p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div class="max-w-2xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 font-mono text-[11px] uppercase tracking-wider text-amber-300">
+            Powered by KyGor &middot; kygor.com
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold">
+            Own a Clothing Shop, Boutique, or Garment Factory?
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+            KyGor builds custom, fast-loading D2C &amp; B2B wholesale websites like this one—complete with your brand logo, country-wise pricing, COD/online checkout, size charts, and direct WhatsApp ordering—hosted on your own domain.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0">
+          <a
+            href="https://kygor.com/#plans"
+            target="_blank"
+            rel="noopener"
+            class="px-6 py-3.5 rounded-xl bg-emerald-500 text-stone-950 font-bold text-xs sm:text-sm hover:bg-emerald-400 transition-colors cursor-pointer text-center shadow-lg"
+          >
+            Get This Type of Website for Your Shop &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Store Footer -->
+  <footer class="bg-white border-t border-stone-200/90 py-12 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 text-xs text-stone-600">
+      <div class="space-y-3">
+        <div id="footerBrandTitle" class="font-serif text-xl font-bold text-stone-950">VASTRA</div>
+        <p id="footerBrandDesc" class="leading-relaxed">
+          Contemporary D2C apparel label &amp; direct textile manufacturer. Serving retail shoppers and wholesale fashion boutiques worldwide.
+        </p>
+      </div>
+
+      <div>
+        <div class="font-bold text-stone-950 uppercase tracking-wider mb-3">Collections</div>
+        <ul class="space-y-2">
+          <li><a href="#catalog" onclick="filterCategory('mens')" class="hover:text-stone-950">Menswear &amp; Tailored Linen</a></li>
+          <li><a href="#catalog" onclick="filterCategory('womens')" class="hover:text-stone-950">Womenswear &amp; Drapes</a></li>
+          <li><a href="#catalog" onclick="filterCategory('festive')" class="hover:text-stone-950">Festive &amp; Handloom</a></li>
+          <li><a href="#catalog" onclick="filterCategory('streetwear')" class="hover:text-stone-950">Heavyweight Streetwear</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="font-bold text-stone-950 uppercase tracking-wider mb-3">Retail &amp; Wholesale</div>
+        <ul class="space-y-2">
+          <li><button type="button" onclick="setPricingMode('retail')" class="hover:text-stone-950 cursor-pointer">Retail Single-Piece Store</button></li>
+          <li><button type="button" onclick="setPricingMode('wholesale')" class="hover:text-stone-950 cursor-pointer">Wholesale MOQ Catalog</button></li>
+          <li><button type="button" onclick="openSizeChartModal(1)" class="hover:text-stone-950 cursor-pointer">Universal Size Guide</button></li>
+          <li><a href="#showroom" class="hover:text-stone-950">Flagship Showroom Locations</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="font-bold text-stone-950 uppercase tracking-wider mb-3">Direct Order Desk</div>
+        <p class="mb-2">WhatsApp Orders: <span class="font-mono font-semibold text-stone-900">+91 87885 61324</span></p>
+        <p class="mb-3">COD &amp; Online Payments Supported</p>
+        <div class="font-mono text-[11px] text-stone-400">
+          Demo Storefront Engineered by <a href="https://kygor.com" target="_blank" rel="noopener" class="underline text-stone-700">KyGor</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING COUNTRY & BRAND LOCALIZATION CARD (Opens First on Arrival) -->
+  <div
+    id="countryFloatingCard"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="countryCardTitle"
+  >
+    <div class="w-full max-w-lg rounded-3xl bg-white border border-stone-200 p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-amber-700 font-semibold">Global Storefront Localization</span>
+          <h3 id="countryCardTitle" class="font-serif text-2xl sm:text-3xl font-bold text-stone-950 mt-1">
+            Select Your Country &amp; Currency
+          </h3>
+          <p class="text-xs sm:text-sm text-stone-600 mt-1">
+            Our store name, pricing currency, local customer reviews, and flagship showroom locations adapt automatically to your region.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="closeCountryCard()"
+          aria-label="Close region card"
+          class="p-2 rounded-xl text-stone-400 hover:text-stone-950 hover:bg-stone-100 cursor-pointer"
+        >
+          &#x2715;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onclick="selectCountry('IN')"
+          data-country="IN"
+          class="country-choice-btn p-4 rounded-2xl border-2 border-stone-950 bg-stone-50 text-left transition-all cursor-pointer flex items-center gap-3.5"
+        >
+          <span class="text-2xl">🇮🇳</span>
+          <div>
+            <div class="font-bold text-sm text-stone-950">India (INR ₹)</div>
+            <div class="font-mono text-[11px] text-stone-600">Brand: <strong>VASTRA</strong> &middot; Kolhapur &amp; Mumbai</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="selectCountry('US')"
+          data-country="US"
+          class="country-choice-btn p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-900 text-left transition-all cursor-pointer flex items-center gap-3.5"
+        >
+          <span class="text-2xl">🇺🇸</span>
+          <div>
+            <div class="font-bold text-sm text-stone-950">United States (USD $)</div>
+            <div class="font-mono text-[11px] text-stone-600">Brand: <strong>VERVE LOOM</strong> &middot; SoHo NY &amp; LA</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="selectCountry('UK')"
+          data-country="UK"
+          class="country-choice-btn p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-900 text-left transition-all cursor-pointer flex items-center gap-3.5"
+        >
+          <span class="text-2xl">🇬🇧</span>
+          <div>
+            <div class="font-bold text-sm text-stone-950">United Kingdom (GBP £)</div>
+            <div class="font-mono text-[11px] text-stone-600">Brand: <strong>ALBION WEAVE</strong> &middot; London</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="selectCountry('AE')"
+          data-country="AE"
+          class="country-choice-btn p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-900 text-left transition-all cursor-pointer flex items-center gap-3.5"
+        >
+          <span class="text-2xl">🇦🇪</span>
+          <div>
+            <div class="font-bold text-sm text-stone-950">UAE (AED د.إ)</div>
+            <div class="font-mono text-[11px] text-stone-600">Brand: <strong>NOOR ATELIER</strong> &middot; Dubai d3</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="pt-2 flex items-center justify-between gap-3 border-t border-stone-100">
+        <span class="font-mono text-[11px] text-stone-500">Live WhatsApp Integration: +91 87885 61324</span>
+        <button
+          type="button"
+          onclick="closeCountryCard()"
+          class="px-5 py-2.5 rounded-xl bg-stone-950 text-white text-xs font-semibold hover:bg-stone-800 cursor-pointer"
+        >
+          Continue to Store &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimized Bottom-Left Floating Country Switcher Pill -->
+  <button
+    type="button"
+    onclick="openCountryCard()"
+    class="fixed bottom-5 left-5 z-30 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-300 shadow-lg text-xs font-semibold text-stone-900 hover:border-stone-950 transition-all cursor-pointer"
+  >
+    <span id="floatFlag">🇮🇳</span>
+    <span id="floatBrand">VASTRA</span>
+    <span class="text-stone-400">&middot;</span>
+    <span id="floatCurrency" class="font-mono text-amber-800">INR ₹</span>
+  </button>
+
+  <!-- Detailed Product Modal (Includes Gallery, Specs, Size Chart Link, Reviews & Customer Review Photos) -->
+  <div id="productModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/65 backdrop-blur-xs overflow-y-auto">
+    <div class="relative w-full max-w-4xl my-8 rounded-3xl bg-white border border-stone-200 overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
+      <button
+        type="button"
+        onclick="closeProductModal()"
+        aria-label="Close product view"
+        class="sticky top-4 float-right mr-4 mt-4 z-10 h-9 w-9 rounded-full bg-white/95 border border-stone-200 flex items-center justify-center text-stone-700 hover:text-stone-950 shadow-sm cursor-pointer"
+      >
+        &#x2715;
+      </button>
+      <div id="productModalContent">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Size Chart Modal (Accessible from Every Item & Detail View) -->
+  <div id="sizeChartModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/65 backdrop-blur-xs overflow-y-auto">
+    <div class="relative w-full max-w-2xl my-8 rounded-3xl bg-white border border-stone-200 p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-stone-200">
+        <div>
+          <span id="scCategoryTag" class="font-mono text-[11px] uppercase tracking-widest text-amber-800 font-semibold">Garment Measurement Guide</span>
+          <h3 id="scTitle" class="font-serif text-2xl font-bold text-stone-950 mt-0.5">Standard Tailored Size Chart</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeSizeChartModal()"
+          aria-label="Close size chart"
+          class="p-2 rounded-xl text-stone-400 hover:text-stone-950 hover:bg-stone-100 cursor-pointer"
+        >
+          &#x2715;
+        </button>
+      </div>
+
+      <!-- Inches / CM Unit Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-3 my-4">
+        <p class="text-xs text-stone-600">Measurements refer to actual garment dimensions. For a relaxed drape, size up once.</p>
+        <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200 text-xs font-semibold">
+          <button type="button" id="scUnitInBtn" onclick="setSizeChartUnit('in')" class="px-3 py-1 rounded-lg bg-stone-950 text-white cursor-pointer">Inches</button>
+          <button type="button" id="scUnitCmBtn" onclick="setSizeChartUnit('cm')" class="px-3 py-1 rounded-lg text-stone-600 hover:text-stone-950 cursor-pointer">CM</button>
+        </div>
+      </div>
+
+      <div id="sizeChartTableWrap" class="overflow-x-auto rounded-2xl border border-stone-200">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="mt-5 p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 text-xs text-stone-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span>Need custom sleeve/inseam tailoring or bulk size ratios (S:M:L:XL)?</span>
+        <button
+          type="button"
+          onclick="closeSizeChartModal(); openWholesaleModal();"
+          class="px-4 py-2 rounded-lg bg-stone-950 text-white font-semibold hover:bg-stone-800 cursor-pointer shrink-0"
+        >
+          Ask Master Tailor on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Bag & Full Location/Requirement Checkout Drawer -->
+  <div id="cartDrawer" class="drawer-backdrop fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex justify-end">
+    <div class="drawer-panel w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden">
+      <div class="p-5 border-b border-stone-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-stone-950">Your Shopping Bag</h3>
+          <p id="cartModeLabel" class="font-mono text-[11px] text-stone-500">Mode: Retail (Single Piece)</p>
+        </div>
+        <button type="button" onclick="closeCart()" class="p-2 text-stone-400 hover:text-stone-950 cursor-pointer">&#x2715;</button>
+      </div>
+
+      <!-- Scrollable Cart Items + Full Location & Requirement Checkout Fields -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div id="cartItemsList" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Complete Location, Payment & Requirement Checkout Form -->
+        <div id="checkoutDetailsBox" class="hidden pt-4 border-t border-stone-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-wider font-bold text-stone-800">Delivery Location &amp; Payment Details</span>
+            <span class="text-[10px] text-emerald-700 font-semibold">WhatsApp Direct</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="text" id="chkName" placeholder="Full Name / Shop Name *" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none" />
+            <input type="tel" id="chkPhone" placeholder="Mobile / WhatsApp No. *" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none" />
+          </div>
+
+          <input type="text" id="chkStreet" placeholder="Complete Street Address / Landmark *" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none" />
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="text" id="chkCity" placeholder="City & State *" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none" />
+            <input type="text" id="chkPin" placeholder="PIN / ZIP Code *" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-stone-500 mb-1">Payment Method</label>
+            <select id="chkPayment" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 focus:border-stone-900 focus:outline-none">
+              <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+              <option value="Online Payment (UPI / Card / NetBanking)">Online Payment (UPI / Card / NetBanking)</option>
+              <option value="Bank Transfer / NEFT / Wire (Wholesale)">Bank Transfer / NEFT / Wire (Wholesale)</option>
+            </select>
+          </div>
+
+          <textarea id="chkNotes" rows="2" placeholder="Requirement details: Alteration length, gift wrap, preferred delivery slot, or custom label instructions..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Checkout Summary Footer + Coupon Code Discounts -->
+      <div id="cartFooter" class="hidden p-5 border-t border-stone-200 bg-stone-50 space-y-3 shrink-0">
+        
+        <!-- Coupon Code Input & Quick-Apply Pills -->
+        <div class="space-y-2 pb-2 border-b border-stone-200/80">
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="couponInput"
+              placeholder="Enter coupon code (e.g. WELCOME15)"
+              class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-mono uppercase text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="applyCouponCode()"
+              class="px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors cursor-pointer"
+            >
+              Apply
+            </button>
+          </div>
+
+          <!-- Available Coupons for New & Returning Customers -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+            <span class="text-stone-500 font-medium">Offers:</span>
+            <button type="button" onclick="quickApplyCoupon('WELCOME15')" class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 font-mono font-semibold hover:bg-emerald-100 cursor-pointer">
+              WELCOME15 (15% New)
+            </button>
+            <button type="button" onclick="quickApplyCoupon('LOYAL20')" class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 font-mono font-semibold hover:bg-amber-100 cursor-pointer">
+              LOYAL20 (20% VIP)
+            </button>
+            <button type="button" onclick="quickApplyCoupon('BULK25')" class="px-2 py-0.5 rounded-md bg-stone-200/80 border border-stone-300 text-stone-800 font-mono font-semibold hover:bg-stone-300 cursor-pointer">
+              BULK25 (25% Shop)
+            </button>
+          </div>
+
+          <div id="appliedCouponBadge" class="hidden flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+            <span id="appliedCouponText" class="font-medium"></span>
+            <button type="button" onclick="removeCoupon()" class="font-bold text-emerald-900 hover:underline cursor-pointer">Remove</button>
+          </div>
+        </div>
+
+        <div class="space-y-1 text-xs">
+          <div class="flex items-center justify-between text-stone-600">
+            <span>Subtotal</span>
+            <span id="cartSubtotal" class="font-medium text-stone-900">₹0</span>
+          </div>
+          <div id="cartDiscountRow" class="hidden flex items-center justify-between text-emerald-700 font-semibold">
+            <span id="cartDiscountLabel">Coupon Discount</span>
+            <span id="cartDiscountAmt">-₹0</span>
+          </div>
+          <div class="flex items-center justify-between text-stone-600">
+            <span>Shipping</span>
+            <span class="font-semibold text-emerald-700">FREE EXPRESS</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-base font-bold text-stone-950 pt-1 border-t border-stone-200/80">
+          <span>Total Payable</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+
+        <button
+          type="button"
+          onclick="checkoutViaWhatsApp()"
+          class="w-full py-3.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-500 transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md"
+        >
+          <span>Confirm &amp; Send Order on WhatsApp</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-stone-950 text-white text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Added to bag
+  </div>
+
+  <script>
+    // Target WhatsApp Number for All Redirects
+    const WHATSAPP_NUMBER = '918788561324';
+
+    // Country Localization Profiles (Brand Name, Currency, Showrooms, Map Embeds & Country-Specific Review Personas)
+    const COUNTRIES = {
+      IN: {
+        code: 'IN',
+        name: 'India',
+        flag: '🇮🇳',
+        currency: 'INR',
+        symbol: '₹',
+        rate: 1,
+        brandName: 'VASTRA',
+        brandInitial: 'V',
+        brandSub: 'Atelier & Looms',
+        originBadge: 'Kolhapur & Surat Looms · Pan-India & Global',
+        showroomHeading: 'Visit Our Flagship VASTRA Showroom & Studio',
+        showroomDesc: 'Experience our fabric drape in person across Maharashtra, pick up online orders at the store, or schedule a private wholesale catalog walkthrough.',
+        loc1Title: 'Flagship Retail Showroom (Kolhapur)',
+        loc1Addr: 'Plot 14, Rajarampuri Main Road, Near Station Road, Kolhapur, Maharashtra 416008',
+        loc2Title: 'Wholesale & Design Studio (Mumbai)',
+        loc2Addr: 'Suite 302, Raghuvanshi Mills Compound, Lower Parel, Mumbai, Maharashtra 400013',
+        mapUrl: 'https://maps.google.com/?q=Rajarampuri+Kolhapur',
+        mapEmbed1: 'https://maps.google.com/maps?q=Rajarampuri%20Kolhapur&t=&z=14&ie=UTF8&iwloc=&output=embed',
+        mapEmbed2: 'https://maps.google.com/maps?q=Lower%20Parel%20Mumbai&t=&z=14&ie=UTF8&iwloc=&output=embed',
+        mapUrl2: 'https://maps.google.com/?q=Lower+Parel+Mumbai',
+        reviewPersonas: [
+          { r1Name: 'Aarav Deshmukh', r1Loc: 'Verified Buyer · Pune', r2Name: 'Rohan Kulkarni (Trendz Menswear)', r2Loc: 'Boutique Owner · Kolhapur' },
+          { r1Name: 'Ananya Joshi', r1Loc: 'Verified Buyer · Mumbai', r2Name: 'Sneha Patil (Aura Studio)', r2Loc: 'Retail Partner · Bengaluru' },
+          { r1Name: 'Vikramaditya Nair', r1Loc: 'Verified Buyer · Hyderabad', r2Name: 'Meera Shetty', r2Loc: 'Verified Buyer · Chennai' },
+          { r1Name: 'Siddharth Malhotra', r1Loc: 'Verified Buyer · Delhi NCR', r2Name: 'Karan Shah (Urban Rack)', r2Loc: 'Wholesale Buyer · Ahmedabad' }
+        ]
+      },
+      US: {
+        code: 'US',
+        name: 'United States',
+        flag: '🇺🇸',
+        currency: 'USD',
+        symbol: '$',
+        rate: 0.012,
+        brandName: 'VERVE LOOM',
+        brandInitial: 'V',
+        brandSub: 'New York · Direct Mill',
+        originBadge: 'Small-Batch Natural Textiles · Free US Express Shipping',
+        showroomHeading: 'Visit Our Flagship VERVE LOOM Showroom & Studio',
+        showroomDesc: 'Experience our organic linens and heavyweight knits in SoHo, pick up online orders same-day, or book a private wholesale buying appointment.',
+        loc1Title: 'SoHo Flagship Store (New York)',
+        loc1Addr: '148 Mercer Street, Ground Floor, SoHo, New York, NY 10012',
+        loc2Title: 'West Coast Showroom & Wholesale (LA)',
+        loc2Addr: '842 S Los Angeles St, Suite 410, Fashion District, Los Angeles, CA 90014',
+        mapUrl: 'https://maps.google.com/?q=148+Mercer+Street+New+York',
+        mapEmbed1: 'https://maps.google.com/maps?q=148%20Mercer%20Street%20New%20York&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        mapEmbed2: 'https://maps.google.com/maps?q=842%20S%20Los%20Angeles%20St%20Los%20Angeles&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        mapUrl2: 'https://maps.google.com/?q=842+S+Los+Angeles+St+Los+Angeles',
+        reviewPersonas: [
+          { r1Name: 'Ethan Miller', r1Loc: 'Verified Buyer · Brooklyn, NY', r2Name: 'Daniel Brooks (Mercer & Co.)', r2Loc: 'Boutique Buyer · Austin, TX' },
+          { r1Name: 'Hannah Vance', r1Loc: 'Verified Buyer · Seattle, WA', r2Name: 'Claire Bennett (Loom Collective)', r2Loc: 'Retail Partner · Chicago, IL' },
+          { r1Name: 'Lucas Sterling', r1Loc: 'Verified Buyer · San Francisco, CA', r2Name: 'Maya Lin', r2Loc: 'Verified Buyer · Boston, MA' },
+          { r1Name: 'Noah Alvarez', r1Loc: 'Verified Buyer · Miami, FL', r2Name: 'Jordan Carter (State Street Apparel)', r2Loc: 'Wholesale Buyer · Denver, CO' }
+        ]
+      },
+      UK: {
+        code: 'UK',
+        name: 'United Kingdom',
+        flag: '🇬🇧',
+        currency: 'GBP',
+        symbol: '£',
+        rate: 0.0095,
+        brandName: 'ALBION WEAVE',
+        brandInitial: 'A',
+        brandSub: 'London · Mill Direct',
+        originBadge: 'Artisanal Tailoring & Natural Fibres · UK Next-Day Dispatch',
+        showroomHeading: 'Visit Our Flagship ALBION WEAVE Showroom & Studio',
+        showroomDesc: 'Explore seasonal fabric swatches in central London, collect online orders in-store, or arrange a trade wholesale consultation.',
+        loc1Title: 'London Flagship Boutique (Soho)',
+        loc1Addr: '42 Berwick Street, Soho, London W1F 8RH, United Kingdom',
+        loc2Title: 'Northern Trade & Wholesale Hub',
+        loc2Addr: 'Unit 7, Northern Quarter Textile House, Tib St, Manchester M4 1SH',
+        mapUrl: 'https://maps.google.com/?q=42+Berwick+Street+London',
+        mapEmbed1: 'https://maps.google.com/maps?q=42%20Berwick%20Street%20London&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        mapEmbed2: 'https://maps.google.com/maps?q=Tib%20Street%20Manchester&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        mapUrl2: 'https://maps.google.com/?q=Tib+Street+Manchester',
+        reviewPersonas: [
+          { r1Name: 'Oliver Whitaker', r1Loc: 'Verified Buyer · London', r2Name: 'Callum Reid (Thames Menswear)', r2Loc: 'Independent Stockist · Edinburgh' },
+          { r1Name: 'Eleanor Davies', r1Loc: 'Verified Buyer · Bristol', r2Name: 'Sophie Finch (Atelier North)', r2Loc: 'Boutique Owner · Manchester' },
+          { r1Name: 'Arthur Pendelton', r1Loc: 'Verified Buyer · Oxford', r2Name: 'Freya Hughes', r2Loc: 'Verified Buyer · Bath' },
+          { r1Name: 'Harry Thornton', r1Loc: 'Verified Buyer · Leeds', r2Name: 'George Abbott (Clifton Clothiers)', r2Loc: 'Wholesale Partner · Birmingham' }
+        ]
+      },
+      AE: {
+        code: 'AE',
+        name: 'UAE',
+        flag: '🇦🇪',
+        currency: 'AED',
+        symbol: 'AED ',
+        rate: 0.044,
+        brandName: 'NOOR ATELIER',
+        brandInitial: 'N',
+        brandSub: 'Dubai Design District',
+        originBadge: 'Luxury Resort Linens & Silk Couture · Same-Day UAE Delivery',
+        showroomHeading: 'Visit Our Flagship NOOR ATELIER Showroom & Studio',
+        showroomDesc: 'Step into our Dubai Design District gallery for bespoke sizing, private client fittings, and boutique wholesale partnerships across the GCC.',
+        loc1Title: 'Flagship Boutique (Dubai)',
+        loc1Addr: 'Building 7, Ground Gallery, Dubai Design District (d3), Dubai, UAE',
+        loc2Title: 'VIP & Wholesale Lounge (Abu Dhabi)',
+        loc2Addr: 'The Galleria Al Maryah Island, Level 2, Abu Dhabi, UAE',
+        mapUrl: 'https://maps.google.com/?q=Dubai+Design+District',
+        mapEmbed1: 'https://maps.google.com/maps?q=Dubai%20Design%20District&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        mapEmbed2: 'https://maps.google.com/maps?q=The%20Galleria%20Al%20Maryah%20Island%20Abu%20Dhabi&t=&z=15&ie=UTF8&iwloc=&output=embed',
+        mapUrl2: 'https://maps.google.com/?q=The+Galleria+Al+Maryah+Island+Abu+Dhabi',
+        reviewPersonas: [
+          { r1Name: 'Tariq Al-Mansoori', r1Loc: 'Verified Buyer · Dubai Marina', r2Name: 'Zayd Al-Hashimi (Dunes Concept Store)', r2Loc: 'Retail Partner · Sharjah' },
+          { r1Name: 'Layla Al-Nahyan', r1Loc: 'Verified Buyer · Abu Dhabi', r2Name: 'Nadia Haddad (Maison Silk)', r2Loc: 'Boutique Owner · Jumeirah' },
+          { r1Name: 'Omar Farooq', r1Loc: 'Verified Buyer · Downtown Dubai', r2Name: 'Amira Khoury', r2Loc: 'Verified Buyer · Al Ain' },
+          { r1Name: 'Kareem Darwish', r1Loc: 'Verified Buyer · Ras Al Khaimah', r2Name: 'Rami Saab (Gulf Apparel Group)', r2Loc: 'Wholesale Buyer · Dubai' }
+        ]
+      }
+    };
+
+    // Category-Specific Measurement Charts (Inches & CM)
+    const SIZE_CHARTS = {
+      mens_top: {
+        title: 'Menswear Shirts & Overshirts Size Chart',
+        headers: ['Size', 'Chest', 'Shoulder', 'Length', 'Sleeve'],
+        in: [
+          ['S', '39"', '17.0"', '28.0"', '24.5"'],
+          ['M', '41"', '17.8"', '29.0"', '25.0"'],
+          ['L', '43"', '18.5"', '30.0"', '25.5"'],
+          ['XL', '45"', '19.2"', '31.0"', '26.0"']
+        ],
+        cm: [
+          ['S', '99 cm', '43.2 cm', '71.1 cm', '62.2 cm'],
+          ['M', '104 cm', '45.2 cm', '73.7 cm', '63.5 cm'],
+          ['L', '109 cm', '47.0 cm', '76.2 cm', '64.8 cm'],
+          ['XL', '114 cm', '48.8 cm', '78.7 cm', '66.0 cm']
+        ]
+      },
+      mens_bottom: {
+        title: 'Menswear Tailored Trousers Size Chart',
+        headers: ['Size', 'Waist', 'Hip', 'Thigh', 'Inseam'],
+        in: [
+          ['30 (S)', '30.5"', '39.0"', '24.5"', '31.0"'],
+          ['32 (M)', '32.5"', '41.0"', '25.5"', '31.5"'],
+          ['34 (L)', '34.5"', '43.0"', '26.5"', '32.0"'],
+          ['36 (XL)', '36.5"', '45.0"', '27.5"', '32.0"']
+        ],
+        cm: [
+          ['30 (S)', '77.5 cm', '99.1 cm', '62.2 cm', '78.7 cm'],
+          ['32 (M)', '82.5 cm', '104.1 cm', '64.8 cm', '80.0 cm'],
+          ['34 (L)', '87.6 cm', '109.2 cm', '67.3 cm', '81.3 cm'],
+          ['36 (XL)', '92.7 cm', '114.3 cm', '69.8 cm', '81.3 cm']
+        ]
+      },
+      womens: {
+        title: 'Womenswear Dresses, Tunics & Co-ords Size Chart',
+        headers: ['Size', 'Bust', 'Waist', 'Hip', 'Length'],
+        in: [
+          ['XS', '33.0"', '26.5"', '36.0"', '45.0"'],
+          ['S', '35.0"', '28.5"', '38.0"', '46.0"'],
+          ['M', '37.0"', '30.5"', '40.0"', '47.0"'],
+          ['L', '39.5"', '33.0"', '42.5"', '48.0"'],
+          ['XL', '42.0"', '35.5"', '45.0"', '48.5"']
+        ],
+        cm: [
+          ['XS', '83.8 cm', '67.3 cm', '91.4 cm', '114.3 cm'],
+          ['S', '88.9 cm', '72.4 cm', '96.5 cm', '116.8 cm'],
+          ['M', '94.0 cm', '77.5 cm', '101.6 cm', '119.4 cm'],
+          ['L', '100.3 cm', '83.8 cm', '108.0 cm', '121.9 cm'],
+          ['XL', '106.7 cm', '90.2 cm', '114.3 cm', '123.2 cm']
+        ]
+      },
+      festive: {
+        title: 'Festive Kurtas & Handloom Drapes Size Chart',
+        headers: ['Size', 'Chest / Bust', 'Shoulder', 'Kurta Length', 'Drape Note'],
+        in: [
+          ['S', '40.0"', '17.0"', '42.0"', 'Free-Size Saree: 6.3 yds'],
+          ['M', '42.0"', '17.8"', '43.0"', 'Blouse Piece Included'],
+          ['L', '44.0"', '18.5"', '44.0"', 'Pre-Washed Shrink-Free'],
+          ['XL', '46.0"', '19.2"', '45.0"', 'Custom Fall & Pico Ready']
+        ],
+        cm: [
+          ['S', '101.6 cm', '43.2 cm', '106.7 cm', 'Free-Size Saree: 5.75 m'],
+          ['M', '106.7 cm', '45.2 cm', '109.2 cm', 'Blouse Piece Included'],
+          ['L', '111.8 cm', '47.0 cm', '111.8 cm', 'Pre-Washed Shrink-Free'],
+          ['XL', '116.8 cm', '48.8 cm', '114.3 cm', 'Custom Fall & Pico Ready']
+        ]
+      },
+      streetwear: {
+        title: 'Heavyweight Drop-Shoulder & Streetwear Size Chart',
+        headers: ['Size', 'Oversized Chest', 'Drop Shoulder', 'Length', 'Fit Style'],
+        in: [
+          ['S', '43.0"', '20.5"', '27.5"', 'Boxy Relaxed'],
+          ['M', '45.0"', '21.5"', '28.5"', 'Boxy Relaxed'],
+          ['L', '47.0"', '22.5"', '29.5"', 'Boxy Relaxed'],
+          ['XL', '49.0"', '23.5"', '30.5"', 'Boxy Relaxed']
+        ],
+        cm: [
+          ['S', '109.2 cm', '52.1 cm', '69.8 cm', 'Boxy Relaxed'],
+          ['M', '114.3 cm', '54.6 cm', '72.4 cm', 'Boxy Relaxed'],
+          ['L', '119.4 cm', '57.2 cm', '74.9 cm', 'Boxy Relaxed'],
+          ['XL', '124.5 cm', '59.7 cm', '77.5 cm', 'Boxy Relaxed']
+        ]
+      }
+    };
+
+    // Expanded 16-Item Catalog Across 4 Categories (with Gallery Images, Chart Key & Verified Customer Review Photos)
+    const PRODUCTS = [
+      // MENSWEAR (4)
+      {
+        id: 1,
+        name: 'Artisanal Raw Linen Resort Shirt',
+        category: 'mens',
+        categoryLabel: 'Menswear',
+        sizeChartKey: 'mens_top',
+        fabric: '100% European Flax Linen · 165 GSM',
+        fit: 'Relaxed Resort Collar · Mother-of-Pearl Buttons',
+        retailPrice: 2499,
+        wholesalePrice: 1390,
+        moq: 10,
+        rating: 4.9,
+        reviewsCount: 184,
+        badge: 'Best Seller',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Breathable pre-washed pure flax linen shirt finished with single-needle French seams and genuine mother-of-pearl buttons. Zero shrinkage after wash.',
+        reviews: [
+          { personaIndex: 0, slot: 1, rating: 5, date: '4 days ago', comment: 'Super breathable linen and zero transparency. Wore it all day in humid weather and the collar holds its shape.', photo: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=75' },
+          { personaIndex: 0, slot: 2, rating: 5, date: '2 weeks ago', comment: 'Ordered 20 pieces for our showroom—sold out 16 pieces in the first weekend. Customers love the fabric hand-feel.', photo: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 5,
+        name: 'Textured Herringbone Cotton Overshirt',
+        category: 'mens',
+        categoryLabel: 'Menswear',
+        sizeChartKey: 'mens_top',
+        fabric: '280 GSM Brushed Cotton Twill',
+        fit: 'Structured Layering Fit · Dual Chest Pockets',
+        retailPrice: 2899,
+        wholesalePrice: 1620,
+        moq: 10,
+        rating: 4.8,
+        reviewsCount: 112,
+        badge: 'New Drop',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Versatile mid-weight shacket woven in subtle herringbone twill. Works effortlessly layered over tees or buttoned up for smart-casual evenings.',
+        reviews: [
+          { personaIndex: 3, slot: 1, rating: 5, date: '1 week ago', comment: 'Heavyweight weave feels like a luxury jacket at a fraction of the price. Stitching on cuffs is immaculate.', photo: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 6,
+        name: 'Pleated Gurkha Cotton-Linen Trousers',
+        category: 'mens',
+        categoryLabel: 'Menswear',
+        sizeChartKey: 'mens_bottom',
+        fabric: '55% Linen / 45% Combed Cotton · 240 GSM',
+        fit: 'High-Rise Tailored Taper · Side Waist Adjusters',
+        retailPrice: 3199,
+        wholesalePrice: 1790,
+        moq: 10,
+        rating: 4.9,
+        reviewsCount: 94,
+        badge: 'Tailor Pick',
+        sizes: ['30 (S)', '32 (M)', '34 (L)', '36 (XL)'],
+        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Classic double-pleated Gurkha trousers with brass side-buckle adjusters and a clean ankle taper. No belt required.',
+        reviews: [
+          { personaIndex: 2, slot: 1, rating: 5, date: '5 days ago', comment: 'The waist adjusters give a bespoke fit right out of the box. Best trousers in my wardrobe.', photo: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 7,
+        name: 'Supima Pique Knit Polo Shirt',
+        category: 'mens',
+        categoryLabel: 'Menswear',
+        sizeChartKey: 'mens_top',
+        fabric: '100% Extra-Long Staple Supima · 220 GSM',
+        fit: 'Tailored Athletic Fit · Anti-Curl Collar',
+        retailPrice: 1899,
+        wholesalePrice: 1020,
+        moq: 12,
+        rating: 4.7,
+        reviewsCount: 156,
+        badge: 'Everyday Essential',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Bio-washed Supima cotton pique engineered with a high-density rib collar that never curls even after 50+ washes.',
+        reviews: [
+          { personaIndex: 3, slot: 2, rating: 5, date: '3 weeks ago', comment: 'We ordered 36 units across navy, olive, and sand. Zero color bleeding and repeat customer demand is huge.', photo: 'https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+
+      // WOMENSWEAR (4)
+      {
+        id: 2,
+        name: 'Mulberry Silk & Linen Co-ord Set',
+        category: 'womens',
+        categoryLabel: 'Womenswear',
+        sizeChartKey: 'womens',
+        fabric: '60% Mulberry Silk / 40% Organic Linen',
+        fit: 'Relaxed Tunic + Wide-Leg Palazzo',
+        retailPrice: 3899,
+        wholesalePrice: 2150,
+        moq: 8,
+        rating: 5.0,
+        reviewsCount: 219,
+        badge: 'Atelier Pick',
+        sizes: ['XS', 'S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Fluid two-piece co-ord set featuring side-slit relaxed tunic and elasticated high-waist wide-leg trousers with deep utility pockets.',
+        reviews: [
+          { personaIndex: 1, slot: 1, rating: 5, date: '2 days ago', comment: 'The sheen of mulberry silk mixed with linen structure makes it look effortlessly luxurious. Pockets are super deep!', photo: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=300&q=75' },
+          { personaIndex: 1, slot: 2, rating: 5, date: '1 week ago', comment: 'Boutique bestseller for us! Customers love that the top and pants can also be styled separately.', photo: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 8,
+        name: 'Hand-Block Printed Cotton Midi Dress',
+        category: 'womens',
+        categoryLabel: 'Womenswear',
+        sizeChartKey: 'womens',
+        fabric: '100% Mulmul Cotton · Natural Botanical Dyes',
+        fit: 'Tiered A-Line Midi · Concealed Side Pockets',
+        retailPrice: 2799,
+        wholesalePrice: 1490,
+        moq: 10,
+        rating: 4.9,
+        reviewsCount: 143,
+        badge: 'Artisan Craft',
+        sizes: ['XS', 'S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Hand-stamped by master block printers using carved teakwood blocks and azo-free natural dyes, lined with soft breathable cotton mul.',
+        reviews: [
+          { personaIndex: 2, slot: 2, rating: 5, date: '6 days ago', comment: 'Softest mulmul lining and gorgeous botanical print. Received compliments all evening.', photo: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 9,
+        name: 'Structured Linen Single-Breasted Blazer',
+        category: 'womens',
+        categoryLabel: 'Womenswear',
+        sizeChartKey: 'womens',
+        fabric: '260 GSM Heavy Irish Linen · Bemberg Lining',
+        fit: 'Tailored Hourglass Drape · Horn Buttons',
+        retailPrice: 4499,
+        wholesalePrice: 2590,
+        moq: 6,
+        rating: 4.8,
+        reviewsCount: 78,
+        badge: 'Workwear Edit',
+        sizes: ['XS', 'S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Sharp lapel tailoring softened by breathable heavyweight linen and breathable Bemberg cupro half-lining for all-season comfort.',
+        reviews: [
+          { personaIndex: 1, slot: 1, rating: 5, date: '10 days ago', comment: 'Fits cleanly across the shoulders without feeling stiff. Pairs equally well with denim or tailored trousers.', photo: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 10,
+        name: 'Organic Tencel Wrap Lounge Set',
+        category: 'womens',
+        categoryLabel: 'Womenswear',
+        sizeChartKey: 'womens',
+        fabric: '100% Lenzing Tencel Lyocell · 190 GSM',
+        fit: 'Adjustable Tie-Wrap Top + Straight Pants',
+        retailPrice: 3299,
+        wholesalePrice: 1850,
+        moq: 8,
+        rating: 4.9,
+        reviewsCount: 105,
+        badge: 'Eco-Luxury',
+        sizes: ['XS', 'S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Silky-cool sustainable Tencel twill that resists wrinkling during travel while draping gracefully on every body type.',
+        reviews: [
+          { personaIndex: 2, slot: 2, rating: 5, date: '2 weeks ago', comment: 'Wore this on a 9-hour flight and arrived completely crease-free. Incredible fabric quality.', photo: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+
+      // FESTIVE & HANDLOOM (4)
+      {
+        id: 3,
+        name: 'Pure Zari Tissue Handloom Saree',
+        category: 'festive',
+        categoryLabel: 'Festive & Handloom',
+        sizeChartKey: 'festive',
+        fabric: 'Handwoven Silk-Cotton with Tested Zari',
+        fit: '6.3 Yards (Includes Unstitched Blouse Piece)',
+        retailPrice: 5499,
+        wholesalePrice: 3150,
+        moq: 6,
+        rating: 4.9,
+        reviewsCount: 132,
+        badge: 'Handloom Mark',
+        sizes: ['Free Size (6.3 Yds)'],
+        image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Loom-woven by third-generation master weavers using fine mulberry silk warp and luminous metallic zari borders.',
+        reviews: [
+          { personaIndex: 1, slot: 1, rating: 5, date: '3 days ago', comment: 'Feather-light drape yet looks regal for wedding festivities. The zari border craftsmanship is authentic.', photo: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 11,
+        name: 'Resham Embroidered Chanderi Kurta Set',
+        category: 'festive',
+        categoryLabel: 'Festive & Handloom',
+        sizeChartKey: 'festive',
+        fabric: 'Pure Chanderi Silk-Cotton · Mul Lining',
+        fit: 'Straight Kurta + Pants + Scalloped Organza Dupatta',
+        retailPrice: 4699,
+        wholesalePrice: 2680,
+        moq: 8,
+        rating: 4.9,
+        reviewsCount: 164,
+        badge: 'Festive Best-Seller',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Delicate tonal resham threadwork along the neckline paired with a hand-scalloped organza dupatta.',
+        reviews: [
+          { personaIndex: 1, slot: 2, rating: 5, date: '1 week ago', comment: 'Our festive rack centerpiece! Customers immediately pick it up because of the soft lining and organza dupatta.', photo: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 12,
+        name: 'Mens Handloom Jacquard Silk Kurta',
+        category: 'festive',
+        categoryLabel: 'Festive & Handloom',
+        sizeChartKey: 'festive',
+        fabric: '100% Banarasi Silk-Blend Jacquard',
+        fit: 'Mandarin Collar · Concealed Placket',
+        retailPrice: 3499,
+        wholesalePrice: 1950,
+        moq: 10,
+        rating: 4.8,
+        reviewsCount: 91,
+        badge: 'Celebration Edit',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Self-woven botanical jacquard kurta with a clean concealed placket and breathable cotton inner lining.',
+        reviews: [
+          { personaIndex: 0, slot: 1, rating: 5, date: '5 days ago', comment: 'Rich texture without feeling heavy or itchy thanks to the soft inner cotton lining.', photo: 'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 13,
+        name: 'Quilted Velvet Nehru Heritage Bandi',
+        category: 'festive',
+        categoryLabel: 'Festive & Handloom',
+        sizeChartKey: 'festive',
+        fabric: 'Micro-Silk Velvet · Satin Lining',
+        fit: 'Tailored Sleeveless Vest · Antique Brass Buttons',
+        retailPrice: 3799,
+        wholesalePrice: 2120,
+        moq: 8,
+        rating: 4.9,
+        reviewsCount: 73,
+        badge: 'Limited Loom',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Hand-quilted plush velvet bundi jacket designed to elevate any plain kurta or crisp white shirt instantly.',
+        reviews: [
+          { personaIndex: 2, slot: 1, rating: 5, date: '2 weeks ago', comment: 'Sharp tailoring around the armholes and rich deep jewel tone.', photo: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+
+      // STREETWEAR & KNITS (4)
+      {
+        id: 4,
+        name: '260 GSM Heavyweight French Terry Tee',
+        category: 'streetwear',
+        categoryLabel: 'Streetwear & Knits',
+        sizeChartKey: 'streetwear',
+        fabric: '100% Combed Organic Cotton · 260 GSM',
+        fit: 'Drop-Shoulder Boxy Fit · 1.2" Ribbed Neck',
+        retailPrice: 1299,
+        wholesalePrice: 640,
+        moq: 20,
+        rating: 4.8,
+        reviewsCount: 310,
+        badge: 'High Margin B2B',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Enzyme-washed heavyweight jersey built with a thick Lycra-reinforced neck rib. Ideal for daily wear or private-label screen/puff printing.',
+        reviews: [
+          { personaIndex: 3, slot: 1, rating: 5, date: '3 days ago', comment: 'Thick, structured drape that never clings. Easily beats tees costing twice as much.', photo: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=75' },
+          { personaIndex: 3, slot: 2, rating: 5, date: '1 week ago', comment: 'Ordered 100 blanks with our custom neck labels—zero defects and super consistent GSM.', photo: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 14,
+        name: '420 GSM Loopback Fleece Boxy Hoodie',
+        category: 'streetwear',
+        categoryLabel: 'Streetwear & Knits',
+        sizeChartKey: 'streetwear',
+        fabric: '100% Cotton Loopback Fleece · 420 GSM',
+        fit: 'Double-Lined Hood · Drop Shoulder',
+        retailPrice: 2699,
+        wholesalePrice: 1450,
+        moq: 12,
+        rating: 4.9,
+        reviewsCount: 198,
+        badge: 'Heavyweight 420 GSM',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Architectural 420 GSM loopback French terry with a structured double-layered hood and zero-drawstring minimalist neckline.',
+        reviews: [
+          { personaIndex: 0, slot: 1, rating: 5, date: '4 days ago', comment: 'The hood stands up cleanly on its own and the fleece inside is ultra-plush.', photo: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 15,
+        name: 'Parachute Ripstop Utility Cargo Pants',
+        category: 'streetwear',
+        categoryLabel: 'Streetwear & Knits',
+        sizeChartKey: 'mens_bottom',
+        fabric: 'Cotton-Nylon Ripstop Weave · 230 GSM',
+        fit: 'Relaxed Wide Leg · Toggle Hem Cinch',
+        retailPrice: 2599,
+        wholesalePrice: 1390,
+        moq: 12,
+        rating: 4.8,
+        reviewsCount: 127,
+        badge: 'Trending',
+        sizes: ['30 (S)', '32 (M)', '34 (L)', '36 (XL)'],
+        image: 'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Tear-resistant micro-ripstop cargos featuring articulated knees, gusseted bellows pockets, and bungee ankle toggles.',
+        reviews: [
+          { personaIndex: 3, slot: 1, rating: 5, date: '1 week ago', comment: 'Lightweight yet super durable. Ankle toggles let you switch between wide-leg and jogger cuff.', photo: 'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=300&q=75' }
+        ]
+      },
+      {
+        id: 16,
+        name: 'Waffle-Knit Merino Blend Crewneck',
+        category: 'streetwear',
+        categoryLabel: 'Streetwear & Knits',
+        sizeChartKey: 'streetwear',
+        fabric: '70% Combed Cotton / 30% Fine Merino · 340 GSM',
+        fit: 'Relaxed Drop-Shoulder Knit',
+        retailPrice: 2899,
+        wholesalePrice: 1590,
+        moq: 10,
+        rating: 4.9,
+        reviewsCount: 89,
+        badge: 'Studio Knit',
+        sizes: ['S', 'M', 'L', 'XL'],
+        image: 'https://images.unsplash.com/photo-1614975059251-992f11792b9f?auto=format&fit=crop&w=800&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1614975059251-992f11792b9f?auto=format&fit=crop&w=800&q=80'
+        ],
+        description: 'Chunky thermal waffle-knit pullover spun from breathable cotton and fine merino wool for temperature-regulating comfort.',
+        reviews: [
+          { personaIndex: 0, slot: 2, rating: 5, date: '2 weeks ago', comment: 'Zero itchiness and holds its boxy silhouette wash after wash.', photo: 'https://images.unsplash.com/photo-1614975059251-992f11792b9f?auto=format&fit=crop&w=300&q=75' }
+        ]
+      }
+    ];
+
+    // State
+    let currentCountry = COUNTRIES.IN;
+    let pricingMode = 'retail'; // 'retail' | 'wholesale'
+    let activeCategory = 'all';
+    let cart = [];
+    let selectedModalSize = 'M';
+    let activeSizeChartProduct = null;
+    let sizeChartUnit = 'in';
+    let activeCoupon = null;
+
+    // Coupon Catalog for New Users, Loyal Customers & Bulk Shop Buyers
+    const COUPONS = {
+      WELCOME15: { code: 'WELCOME15', discountPct: 15, label: 'New Shopper Welcome Offer (15% OFF)' },
+      LOYAL20: { code: 'LOYAL20', discountPct: 20, label: 'Returning VIP Customer Reward (20% OFF)' },
+      BULK25: { code: 'BULK25', discountPct: 25, label: 'Boutique & Wholesale Partner (25% OFF)' }
+    };
+
+    function applyCouponCode() {
+      const raw = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (!raw) {
+        showToast('Enter a coupon code like WELCOME15, LOYAL20, or BULK25.');
+        return;
+      }
+      const found = COUPONS[raw];
+      if (!found) {
+        showToast('Invalid coupon code. Try WELCOME15, LOYAL20, or BULK25.');
+        return;
+      }
+      activeCoupon = found;
+      renderCart();
+      showToast(`Coupon ${found.code} applied (${found.discountPct}% OFF)!`);
+    }
+
+    function quickApplyCoupon(code) {
+      document.getElementById('couponInput').value = code;
+      applyCouponCode();
+    }
+
+    function removeCoupon() {
+      activeCoupon = null;
+      document.getElementById('couponInput').value = '';
+      renderCart();
+      showToast('Coupon removed');
+    }
+
+    function switchShowroomMap(pinIndex) {
+      const embed = document.getElementById('showroomMapEmbed');
+      const link = document.getElementById('showroomMapLink');
+      const btn1 = document.getElementById('mapPin1Btn');
+      const btn2 = document.getElementById('mapPin2Btn');
+
+      if (pinIndex === 2) {
+        embed.src = currentCountry.mapEmbed2;
+        link.href = currentCountry.mapUrl2;
+        btn2.className = 'px-2.5 py-1 rounded-lg bg-stone-900 text-white cursor-pointer';
+        btn1.className = 'px-2.5 py-1 rounded-lg text-stone-700 hover:text-stone-950 cursor-pointer';
+      } else {
+        embed.src = currentCountry.mapEmbed1;
+        link.href = currentCountry.mapUrl;
+        btn1.className = 'px-2.5 py-1 rounded-lg bg-stone-900 text-white cursor-pointer';
+        btn2.className = 'px-2.5 py-1 rounded-lg text-stone-700 hover:text-stone-950 cursor-pointer';
+      }
+    }
+
+    function formatPrice(inrAmount) {
+      const converted = inrAmount * currentCountry.rate;
+      if (currentCountry.code === 'IN') {
+        return `₹${Math.round(converted).toLocaleString('en-IN')}`;
+      }
+      return `${currentCountry.symbol}${converted.toFixed(2)}`;
+    }
+
+    function openCountryCard() {
+      document.getElementById('countryFloatingCard').classList.remove('hidden');
+    }
+
+    function closeCountryCard() {
+      document.getElementById('countryFloatingCard').classList.add('hidden');
+    }
+
+    function selectCountry(code) {
+      if (!COUNTRIES[code]) return;
+      currentCountry = COUNTRIES[code];
+
+      // Highlight selected country button in floating card
+      document.querySelectorAll('.country-choice-btn').forEach(btn => {
+        if (btn.dataset.country === code) {
+          btn.className = 'country-choice-btn p-4 rounded-2xl border-2 border-stone-950 bg-stone-50 text-left transition-all cursor-pointer flex items-center gap-3.5';
+        } else {
+          btn.className = 'country-choice-btn p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-stone-900 text-left transition-all cursor-pointer flex items-center gap-3.5';
+        }
+      });
+
+      // Update Brand Identity, Top Bar, Floating Pill & Hero Copy
+      document.title = `${currentCountry.brandName} — Global D2C Fashion & Factory Storefront | KyGor Demo`;
+      document.getElementById('brandInitial').textContent = currentCountry.brandInitial;
+      document.getElementById('brandTitle').textContent = currentCountry.brandName;
+      document.getElementById('brandSub').textContent = currentCountry.brandSub;
+      document.getElementById('footerBrandTitle').textContent = currentCountry.brandName;
+      document.getElementById('heroOriginBadge').textContent = currentCountry.originBadge;
+
+      document.getElementById('topCountryLabel').textContent = `${currentCountry.name} (${currentCountry.symbol.trim()})`;
+      document.getElementById('navFlag').textContent = currentCountry.flag;
+      document.getElementById('navCurrency').textContent = `${currentCountry.currency} ${currentCountry.symbol.trim()}`;
+      document.getElementById('floatFlag').textContent = currentCountry.flag;
+      document.getElementById('floatBrand').textContent = currentCountry.brandName;
+      document.getElementById('floatCurrency').textContent = `${currentCountry.currency} ${currentCountry.symbol.trim()}`;
+
+      // Update Showroom Locations & Embedded Google Map
+      document.getElementById('showroomHeading').textContent = currentCountry.showroomHeading;
+      document.getElementById('showroomDesc').textContent = currentCountry.showroomDesc;
+      document.getElementById('loc1Title').textContent = currentCountry.loc1Title;
+      document.getElementById('loc1Addr').textContent = currentCountry.loc1Addr;
+      document.getElementById('loc2Title').textContent = currentCountry.loc2Title;
+      document.getElementById('loc2Addr').textContent = currentCountry.loc2Addr;
+      switchShowroomMap(1);
+
+      // Update Hero Card Price
+      const heroProd = PRODUCTS.find(p => p.id === 2);
+      document.getElementById('heroCardPrice').textContent = `${formatPrice(heroProd.retailPrice)} · 100% Breathable Flax & Silk`;
+
+      renderProducts();
+      renderCart();
+      showToast(`Store switched to ${currentCountry.brandName} (${currentCountry.name} · ${currentCountry.currency})`);
+    }
+
+    function setPricingMode(mode) {
+      pricingMode = mode;
+      const retailBtn = document.getElementById('modeRetailBtn');
+      const wholesaleBtn = document.getElementById('modeWholesaleBtn');
+      const notice = document.getElementById('wholesaleHeroNotice');
+      const wholesaleSection = document.getElementById('wholesale');
+
+      if (mode === 'retail') {
+        retailBtn.className = 'py-3 px-4 sm:px-6 rounded-2xl bg-stone-950 text-white shadow-md transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 border-2 border-stone-950';
+        wholesaleBtn.className = 'py-3 px-4 sm:px-6 rounded-2xl bg-white text-stone-800 hover:border-amber-600 transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 border-2 border-stone-300';
+        notice.classList.add('hidden');
+        wholesaleSection.classList.add('hidden');
+        document.getElementById('cartModeLabel').textContent = 'Mode: Retail (Single Piece)';
+      } else {
+        wholesaleBtn.className = 'py-3 px-4 sm:px-6 rounded-2xl bg-amber-400 text-stone-950 shadow-md transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 border-2 border-amber-500';
+        retailBtn.className = 'py-3 px-4 sm:px-6 rounded-2xl bg-white text-stone-800 hover:border-stone-950 transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 border-2 border-stone-300';
+        notice.classList.remove('hidden');
+        wholesaleSection.classList.remove('hidden');
+        document.getElementById('cartModeLabel').textContent = 'Mode: B2B Wholesale (Factory MOQ)';
+      }
+
+      renderProducts();
+      showToast(mode === 'wholesale' ? 'Switched to Wholesalers & Shops Mode (MOQ Pricing)' : 'Switched to Retail Shopper Mode (1 Pc)');
+    }
+
+    function filterCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-stone-950 text-white cursor-pointer';
+        } else {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:border-stone-400 cursor-pointer';
+        }
+      });
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sort = document.getElementById('sortSelect').value;
+
+      let list = PRODUCTS.filter(p => {
+        const matchesCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchesQuery = !query || p.name.toLowerCase().includes(query) || p.fabric.toLowerCase().includes(query) || p.categoryLabel.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (sort === 'price-asc') {
+        list.sort((a, b) => (pricingMode === 'retail' ? a.retailPrice - b.retailPrice : a.wholesalePrice - b.wholesalePrice));
+      } else if (sort === 'price-desc') {
+        list.sort((a, b) => (pricingMode === 'retail' ? b.retailPrice - a.retailPrice : b.wholesalePrice - a.wholesalePrice));
+      } else if (sort === 'rating') {
+        list.sort((a, b) => b.rating - a.rating);
+      }
+
+      document.getElementById('catalogCountLabel').textContent = `Showing ${list.length} style${list.length === 1 ? '' : 's'}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-stone-500">No styles match your search filter. Try clearing your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const displayPrice = pricingMode === 'retail' ? formatPrice(p.retailPrice) : formatPrice(p.wholesalePrice);
+        const strikePrice = pricingMode === 'retail' ? '' : `<span class="text-xs text-stone-400 line-through ml-1.5">${formatPrice(p.retailPrice)}</span>`;
+        const subTag = pricingMode === 'retail'
+          ? `<span class="text-[11px] text-emerald-700 font-medium">In Stock &middot; Ready to Ship</span>`
+          : `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">MOQ: ${p.moq} Pcs</span>`;
+
+        return `
+          <article class="product-card group rounded-2xl bg-white border border-stone-200/90 overflow-hidden shadow-2xs hover:shadow-xl transition-all flex flex-col">
+            <div class="relative aspect-[4/4.6] bg-stone-100 overflow-hidden cursor-pointer" onclick="openProductModal(${p.id})">
+              <img
+                src="${p.image}"
+                alt="${p.name}"
+                onerror="this.src='https://placehold.co/600x700/e7e5e4/292524?text=${encodeURIComponent(p.name)}'"
+                class="product-img w-full h-full object-cover"
+              />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-xs font-mono text-[10px] font-semibold uppercase tracking-wider text-stone-900 shadow-2xs">
+                ${p.badge}
+              </span>
+              <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-stone-950/85 text-white text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                View Details &amp; Reviews
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-stone-500 mb-1">
+                  <span class="font-mono uppercase">${p.categoryLabel}</span>
+                  <span class="font-semibold text-amber-700">★ ${p.rating} (${p.reviewsCount})</span>
+                </div>
+                <h3 onclick="openProductModal(${p.id})" class="font-serif text-base font-bold text-stone-950 hover:underline cursor-pointer leading-snug">
+                  ${p.name}
+                </h3>
+                <p class="text-[11px] text-stone-500 mt-1 line-clamp-1">${p.fabric}</p>
+
+                <!-- Size Chart Button on Every Item -->
+                <div class="mt-2">
+                  <button
+                    type="button"
+                    onclick="openSizeChartModal(${p.id})"
+                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-700 hover:text-stone-950 underline underline-offset-2 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18M7 6v3m5-3v4m5-4v3" />
+                    </svg>
+                    <span>Size Chart (${p.sizes[0]}–${p.sizes[p.sizes.length - 1]})</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-stone-100 space-y-2.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <div>
+                    <span class="text-base font-bold text-stone-950">${displayPrice}</span>
+                    ${strikePrice}
+                  </div>
+                  ${subTag}
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onclick="openProductModal(${p.id})"
+                    class="py-2 px-3 rounded-xl border border-stone-300 text-stone-800 text-xs font-semibold hover:border-stone-950 transition-colors cursor-pointer"
+                  >
+                    Details &amp; Reviews
+                  </button>
+                  <button
+                    type="button"
+                    onclick="quickAddToCart(${p.id})"
+                    class="py-2 px-3 rounded-xl bg-stone-950 text-white text-xs font-semibold hover:bg-stone-800 transition-colors cursor-pointer"
+                  >
+                    ${pricingMode === 'retail' ? '+ Add to Bag' : `+ Add Lot (${p.moq})`}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Open Detailed Product Modal with Gallery, Size Chart Link, Reviews & Customer Photos
+    function openProductModal(productId) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+
+      selectedModalSize = p.sizes[1] || p.sizes[0];
+      const priceText = pricingMode === 'retail' ? formatPrice(p.retailPrice) : `${formatPrice(p.wholesalePrice)} / pc (MOQ ${p.moq} pcs)`;
+      const galleryImages = p.gallery && p.gallery.length ? p.gallery : [p.image];
+
+      const reviewsHtml = p.reviews.map(rev => {
+        const persona = currentCountry.reviewPersonas[rev.personaIndex] || currentCountry.reviewPersonas[0];
+        const reviewerName = rev.slot === 2 ? persona.r2Name : persona.r1Name;
+        const reviewerLocation = rev.slot === 2 ? persona.r2Loc : persona.r1Loc;
+
+        return `
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-stone-950">${reviewerName}</div>
+                <div class="font-mono text-[10px] text-emerald-700">✓ ${reviewerLocation} &middot; ${rev.date}</div>
+              </div>
+              <div class="text-xs font-bold text-amber-600">${'★'.repeat(rev.rating)}</div>
+            </div>
+            <p class="text-xs text-stone-700 leading-relaxed">"${rev.comment}"</p>
+            ${rev.photo ? `
+              <div class="pt-1 flex items-center gap-2">
+                <img src="${rev.photo}" alt="Customer review photo" class="w-16 h-16 rounded-xl object-cover border border-stone-200" />
+                <span class="font-mono text-[10px] text-stone-500">Customer Uploaded Photo</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('productModalContent').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 pt-2">
+          <!-- Left Gallery -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="rounded-2xl overflow-hidden bg-stone-100 aspect-[4/4.8] border border-stone-200">
+              <img id="modalMainImg" src="${galleryImages[0]}" alt="${p.name}" class="w-full h-full object-cover" />
+            </div>
+            <div class="flex gap-2">
+              ${galleryImages.map((imgUrl, i) => `
+                <button type="button" onclick="document.getElementById('modalMainImg').src='${imgUrl}'" class="w-16 h-20 rounded-xl overflow-hidden border-2 ${i === 0 ? 'border-stone-950' : 'border-stone-200'} cursor-pointer">
+                  <img src="${imgUrl}" alt="Thumbnail" class="w-full h-full object-cover" />
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Right Details & Size Selection -->
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <div class="flex items-center gap-2 font-mono text-[11px] uppercase text-amber-800 font-semibold">
+                <span>${p.categoryLabel}</span>
+                <span>&middot;</span>
+                <span>★ ${p.rating} (${p.reviewsCount} Verified Reviews)</span>
+              </div>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-950 mt-1">${p.name}</h2>
+              <div class="text-xl sm:text-2xl font-bold text-stone-950 mt-2">${priceText}</div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${p.description}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 text-xs">
+              <div>
+                <span class="font-mono text-[10px] uppercase text-stone-400 block">Fabric &amp; GSM</span>
+                <span class="font-semibold text-stone-900">${p.fabric}</span>
+              </div>
+              <div>
+                <span class="font-mono text-[10px] uppercase text-stone-400 block">Cut &amp; Construction</span>
+                <span class="font-semibold text-stone-900">${p.fit}</span>
+              </div>
+            </div>
+
+            <!-- Size Selector + Size Chart Trigger -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-stone-900">Select Size</span>
+                <button
+                  type="button"
+                  onclick="openSizeChartModal(${p.id})"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:text-stone-950 underline underline-offset-2 cursor-pointer"
+                >
+                  <span>View Size Chart (Inches / CM)</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${p.sizes.map(sz => `
+                  <button
+                    type="button"
+                    onclick="selectModalSize('${sz}', this)"
+                    class="modal-size-btn px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${sz === selectedModalSize ? 'border-stone-950 bg-stone-950 text-white' : 'border-stone-300 bg-white text-stone-800 hover:border-stone-900'}"
+                  >
+                    ${sz}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+              <button
+                type="button"
+                onclick="addModalItemToCart(${p.id})"
+                class="flex-1 py-3.5 px-6 rounded-xl bg-stone-950 text-white text-xs sm:text-sm font-semibold hover:bg-stone-800 transition-colors cursor-pointer"
+              >
+                ${pricingMode === 'retail' ? 'Add to Shopping Bag' : `Add Wholesale Lot (${p.moq} Pcs)`}
+              </button>
+              <button
+                type="button"
+                onclick="closeProductModal(); openCart();"
+                class="py-3.5 px-5 rounded-xl border border-stone-300 text-stone-900 text-xs sm:text-sm font-semibold hover:border-stone-950 cursor-pointer"
+              >
+                Go to Checkout
+              </button>
+            </div>
+
+            <!-- Customer Reviews & Review Images Section -->
+            <div class="pt-5 border-t border-stone-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif text-lg font-bold text-stone-950">Verified Customer &amp; Partner Reviews (${currentCountry.name})</h3>
+                <span class="font-mono text-[11px] text-emerald-700 font-semibold">100% Authentic Buyers</span>
+              </div>
+              <div class="space-y-3">
+                ${reviewsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function selectModalSize(size, btn) {
+      selectedModalSize = size;
+      document.querySelectorAll('.modal-size-btn').forEach(b => {
+        b.className = 'modal-size-btn px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer border-stone-300 bg-white text-stone-800 hover:border-stone-900';
+      });
+      btn.className = 'modal-size-btn px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer border-stone-950 bg-stone-950 text-white';
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.remove('open');
+    }
+
+    // Size Chart Modal Logic
+    function openSizeChartModal(productId) {
+      const p = PRODUCTS.find(item => item.id === productId) || PRODUCTS[0];
+      activeSizeChartProduct = p;
+      renderSizeChartTable();
+      document.getElementById('sizeChartModal').classList.add('open');
+    }
+
+    function closeSizeChartModal() {
+      document.getElementById('sizeChartModal').classList.remove('open');
+    }
+
+    function setSizeChartUnit(unit) {
+      sizeChartUnit = unit;
+      document.getElementById('scUnitInBtn').className = unit === 'in'
+        ? 'px-3 py-1 rounded-lg bg-stone-950 text-white cursor-pointer'
+        : 'px-3 py-1 rounded-lg text-stone-600 hover:text-stone-950 cursor-pointer';
+      document.getElementById('scUnitCmBtn').className = unit === 'cm'
+        ? 'px-3 py-1 rounded-lg bg-stone-950 text-white cursor-pointer'
+        : 'px-3 py-1 rounded-lg text-stone-600 hover:text-stone-950 cursor-pointer';
+      renderSizeChartTable();
+    }
+
+    function renderSizeChartTable() {
+      const p = activeSizeChartProduct || PRODUCTS[0];
+      const chart = SIZE_CHARTS[p.sizeChartKey] || SIZE_CHARTS.mens_top;
+      const rows = sizeChartUnit === 'in' ? chart.in : chart.cm;
+
+      document.getElementById('scCategoryTag').textContent = `${p.categoryLabel} · ${p.name}`;
+      document.getElementById('scTitle').textContent = chart.title;
+
+      document.getElementById('sizeChartTableWrap').innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-stone-100 border-b border-stone-200 font-mono text-[11px] uppercase text-stone-700">
+              ${chart.headers.map(h => `<th class="py-3 px-4 font-semibold">${h}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200 bg-white">
+            ${rows.map(r => `
+              <tr class="hover:bg-stone-50">
+                ${r.map((cell, idx) => `<td class="py-3 px-4 ${idx === 0 ? 'font-bold text-stone-950' : 'text-stone-700 font-mono'}">${cell}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // Cart Operations
+    function quickAddToCart(productId) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+      const defaultSize = p.sizes[1] || p.sizes[0];
+      addToCart(p, defaultSize);
+    }
+
+    function addModalItemToCart(productId) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+      addToCart(p, selectedModalSize);
+      closeProductModal();
+      openCart();
+    }
+
+    function addToCart(product, size) {
+      const qtyToAdd = pricingMode === 'retail' ? 1 : product.moq;
+      const unitPriceInr = pricingMode === 'retail' ? product.retailPrice : product.wholesalePrice;
+
+      const existing = cart.find(c => c.id === product.id && c.size === size && c.mode === pricingMode);
+      if (existing) {
+        existing.qty += qtyToAdd;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          image: product.image,
+          size,
+          mode: pricingMode,
+          qty: qtyToAdd,
+          unitPriceInr
+        });
+      }
+
+      renderCart();
+      showToast(`Added ${product.name} (${size}) to bag`);
+    }
+
+    function updateCartQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById('cartItemsList');
+      const countEl = document.getElementById('cartCount');
+      const detailsBox = document.getElementById('checkoutDetailsBox');
+      const footerEl = document.getElementById('cartFooter');
+
+      const totalUnits = cart.reduce((sum, item) => sum + item.qty, 0);
+      countEl.textContent = totalUnits;
+
+      if (cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-12 text-center space-y-2">
+            <div class="font-serif text-lg font-bold text-stone-900">Your shopping bag is empty</div>
+            <p class="text-xs text-stone-500">Select any garment in Retail or Wholesale mode to test the full checkout flow.</p>
+          </div>
+        `;
+        detailsBox.classList.add('hidden');
+        footerEl.classList.add('hidden');
+        return;
+      }
+
+      detailsBox.classList.remove('hidden');
+      footerEl.classList.remove('hidden');
+
+      let subtotalInr = 0;
+
+      listEl.innerHTML = cart.map((item, idx) => {
+        const lineTotalInr = item.unitPriceInr * item.qty;
+        subtotalInr += lineTotalInr;
+        return `
+          <div class="flex gap-3 p-3 rounded-xl border border-stone-200 bg-stone-50/70">
+            <img src="${item.image}" alt="${item.name}" class="w-16 h-20 rounded-lg object-cover bg-stone-200 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-semibold text-stone-900 truncate">${item.name}</div>
+              <div class="font-mono text-[10px] text-stone-500 mt-0.5">Size: ${item.size} &middot; ${item.mode.toUpperCase()}</div>
+              <div class="text-xs font-bold text-stone-900 mt-1">${formatPrice(lineTotalInr)}</div>
+              <div class="flex items-center gap-2 mt-2">
+                <button type="button" onclick="updateCartQty(${idx}, -1)" class="h-6 w-6 rounded bg-white border border-stone-300 text-xs font-bold cursor-pointer">-</button>
+                <span class="font-mono text-xs font-semibold">${item.qty}</span>
+                <button type="button" onclick="updateCartQty(${idx}, 1)" class="h-6 w-6 rounded bg-white border border-stone-300 text-xs font-bold cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const discountInr = activeCoupon ? Math.round((subtotalInr * activeCoupon.discountPct) / 100) : 0;
+      const finalTotalInr = Math.max(0, subtotalInr - discountInr);
+
+      document.getElementById('cartSubtotal').textContent = formatPrice(subtotalInr);
+
+      const discountRow = document.getElementById('cartDiscountRow');
+      const appliedBadge = document.getElementById('appliedCouponBadge');
+
+      if (activeCoupon) {
+        discountRow.classList.remove('hidden');
+        document.getElementById('cartDiscountLabel').textContent = `Discount (${activeCoupon.code} · ${activeCoupon.discountPct}% OFF)`;
+        document.getElementById('cartDiscountAmt').textContent = `-${formatPrice(discountInr)}`;
+        appliedBadge.classList.remove('hidden');
+        document.getElementById('appliedCouponText').textContent = `✓ ${activeCoupon.label}`;
+      } else {
+        discountRow.classList.add('hidden');
+        appliedBadge.classList.add('hidden');
+      }
+
+      document.getElementById('cartTotal').textContent = formatPrice(finalTotalInr);
+    }
+
+    function openCart() {
+      document.getElementById('cartDrawer').classList.add('open');
+    }
+
+    function closeCart() {
+      document.getElementById('cartDrawer').classList.remove('open');
+    }
+
+    // Complete WhatsApp Checkout with Full Location, Coupon, Payment & Requirement Fields
+    function checkoutViaWhatsApp() {
+      if (cart.length === 0) return;
+
+      const name = document.getElementById('chkName').value.trim();
+      const phone = document.getElementById('chkPhone').value.trim();
+      const street = document.getElementById('chkStreet').value.trim();
+      const city = document.getElementById('chkCity').value.trim();
+      const pin = document.getElementById('chkPin').value.trim();
+      const payment = document.getElementById('chkPayment').value;
+      const notes = document.getElementById('chkNotes').value.trim() || 'Standard dispatch';
+
+      if (!name || !phone || !street || !city || !pin) {
+        showToast('Please fill your Name, Phone, Street Address, City & PIN Code.');
+        return;
+      }
+
+      const lines = cart.map((item, i) => `${i + 1}. ${item.name} (Size: ${item.size}, Mode: ${item.mode.toUpperCase()}) x ${item.qty} = ${formatPrice(item.unitPriceInr * item.qty)}`);
+      const subtotal = document.getElementById('cartSubtotal').textContent;
+      const total = document.getElementById('cartTotal').textContent;
+      const couponLine = activeCoupon
+        ? `• Coupon Applied: ${activeCoupon.code} (${activeCoupon.discountPct}% OFF · Saved ${document.getElementById('cartDiscountAmt').textContent.replace('-', '')})`
+        : `• Coupon Applied: None`;
+
+      const msg = [
+        `Hello ${currentCountry.brandName} (${currentCountry.name}) Team,`,
+        `I would like to place the following order:`,
+        ``,
+        `*ORDERED ITEMS:*`,
+        ...lines,
+        `• Subtotal: ${subtotal}`,
+        couponLine,
+        `*Final Payable:* ${total} (${currentCountry.currency})`,
+        ``,
+        `*CUSTOMER & DELIVERY LOCATION:*`,
+        `• Name / Shop: ${name}`,
+        `• Phone: ${phone}`,
+        `• Address: ${street}`,
+        `• City / State: ${city}`,
+        `• PIN / ZIP: ${pin}`,
+        `• Country: ${currentCountry.name}`,
+        ``,
+        `*PAYMENT & REQUIREMENTS:*`,
+        `• Payment Method: ${payment}`,
+        `• Requirement Notes: ${notes}`
+      ].join('\n');
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    // Wholesale / B2B Desk Redirection to 8788561324
+    function openWholesaleModal() {
+      setPricingMode('wholesale');
+      document.getElementById('wholesale').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('b2bShopName').focus(), 400);
+    }
+
+    function sendB2BWhatsApp() {
+      const shop = document.getElementById('b2bShopName').value.trim() || 'Prospective Retail Partner';
+      const city = document.getElementById('b2bCity').value.trim() || currentCountry.name;
+      const interest = document.getElementById('b2bInterest').value;
+      const notes = document.getElementById('b2bNotes').value.trim() || 'Requesting full wholesale catalog & MOQ sheet.';
+
+      const msg = [
+        `Hello ${currentCountry.brandName} Wholesale Desk (${currentCountry.name}),`,
+        `I am interested in wholesale / bulk sourcing:`,
+        `• Shop / Company: ${shop}`,
+        `• Location: ${city}`,
+        `• Requirement Type: ${interest}`,
+        `• Specific Details: ${notes}`,
+        `Please share your factory rate sheet and dispatch timeline.`
+      ].join('\n');
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function openStoreVisitWhatsApp() {
+      const msg = `Hello ${currentCountry.brandName} (${currentCountry.name}) Team, I would like to book an in-store visit / live video catalog walkthrough at your ${currentCountry.loc1Title}.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // Close modals/drawers on Escape key or backdrop click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCountryCard();
+        closeProductModal();
+        closeSizeChartModal();
+        closeCart();
+      }
+    });
+
+    document.getElementById('productModal').addEventListener('click', (e) => {
+      if (e.target.id === 'productModal') closeProductModal();
+    });
+
+    document.getElementById('sizeChartModal').addEventListener('click', (e) => {
+      if (e.target.id === 'sizeChartModal') closeSizeChartModal();
+    });
+
+    document.getElementById('cartDrawer').addEventListener('click', (e) => {
+      if (e.target.id === 'cartDrawer') closeCart();
+    });
+
+    // Initialize Storefront
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
